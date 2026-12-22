@@ -1,0 +1,201 @@
+<html>
+    <head></head>
+    <body>
+        <svg id = "clockFace"></svg>
+        <script>
+
+            var hr_px = Math.round(Math.min(0.8*screen.width/7, 0.8*screen.height/7));
+            var min_px = hr_px*5/16;
+            var updateTime = 800;
+
+            var offset = Math.max(0.1*screen.width/14, 0.8*screen.height/14);
+            var clockFace = document.getElementById('clockFace');
+            clockFace.setAttribute("width",hr_px*7);
+            clockFace.setAttribute("height",hr_px*7);
+            clockFace.style.left = offset + "px";
+            clockFace.style.top = offset + "px";
+            
+
+            var hr_colour = "#8F2D56";
+            var min_colour = "#093824";
+
+            var newMarker = function(x){
+                var NS = "http://www.w3.org/2000/svg";
+                var marker = document.createElementNS(NS, "rect");
+                marker.setAttribute("width",x);
+                marker.setAttribute("height",x);   
+                //console.log(block);
+                return marker;    
+            }
+
+            var newRect = function(x){
+                var NS = "http://www.w3.org/2000/svg";
+                var marker = document.createElementNS(NS, "rect");
+                marker.setAttribute("width",x);
+                marker.setAttribute("height",x); 
+                marker.style.stroke = "#EDC9AA";
+                marker.style.fill="none"
+                //console.log(block);
+                return marker;    
+            }
+
+            var colourBlock = function(in_marker, in_colour){
+                in_marker.style.fill = in_colour;
+                in_marker.style.stroke = "black";
+                in_marker.style.opacity = 0.55;    
+                //console.log(block);
+            } 
+
+            var hr_marker = newMarker(hr_px);
+            var min_marker = newMarker(min_px);
+            colourBlock(hr_marker, hr_colour);
+            colourBlock(min_marker, min_colour); 
+
+            document.getElementById('clockFace').appendChild(hr_marker);
+            document.getElementById('clockFace').appendChild(min_marker);
+
+            var background = [];
+
+
+            var pushBackgoundBlock = function(in_x, in_y, in_px){
+                var bg_block = newRect(in_px);
+                bg_block.setAttribute("x",in_x);
+                bg_block.setAttribute("y",in_y);
+            
+                background.push(bg_block);
+                document.getElementById('clockFace').appendChild(background[background.length-1]);
+            }
+
+            var makeBackgroundHours = function(){
+                
+                
+                for(var hrs = 0; hrs < 6; hrs++){
+                     x = hrs*hr_px;
+                     y = 0;
+                     pushBackgoundBlock(x, y, hr_px);
+                }
+                for(var hrs = 6; hrs < 12; hrs++){
+                    x = 6*hr_px;
+                    y = (hrs - 6)*hr_px; 
+                    pushBackgoundBlock(x, y, hr_px);
+                }
+                for(var hrs = 12; hrs < 18; hrs++){
+                    x = (6 - (hrs - 12))*hr_px;
+                    y = 6*hr_px;
+                    pushBackgoundBlock(x, y, hr_px);
+
+                }
+                for(var hrs = 18; hrs < 24; hrs++){
+                    x = 0;
+                    y = (6 - (hrs - 18))*hr_px;
+                    pushBackgoundBlock(x, y, hr_px);
+
+                }
+
+                
+        }
+
+        var makeBackgroundMinutes = function(){
+                
+                mins_offset = hr_px;
+                for(var mins = 0; mins < 15; mins++){
+                     x = mins*min_px + mins_offset;
+                     y = 0 + mins_offset;
+                     pushBackgoundBlock(x, y, min_px);
+                }
+                for(var mins = 15; mins < 30; mins++){
+                    x = 15*min_px + mins_offset;
+                    y = (mins - 15)*min_px + mins_offset; 
+                    pushBackgoundBlock(x, y, min_px);
+                }
+                for(var mins = 30; mins < 45; mins++){
+                    x = (15 - (mins - 30))*min_px + mins_offset;
+                    y = 15*min_px + mins_offset;
+                    pushBackgoundBlock(x, y, min_px);
+
+                }
+                for(var mins = 45; mins < 60; mins++){
+                    x = 0 + mins_offset;
+                    y = (15 - (mins - 45))*min_px + mins_offset;
+                    pushBackgoundBlock(x, y, min_px);
+
+                }
+
+                
+        }
+
+        makeBackgroundHours();
+        makeBackgroundMinutes();
+
+
+            
+        var place_hr_marker = function(){
+                
+
+                var current_time = new Date();
+                var hrs = current_time.getHours();
+                var mins = current_time.getMinutes();
+                var secs = current_time.getSeconds();
+
+                var minsecs_shift = mins/60 + secs/3600;
+                
+
+                if (hrs < 6){
+                    x = (hrs + minsecs_shift)*hr_px;
+                    y = 0;
+                }
+                else if (hrs < 12){
+                    x = 6*hr_px;
+                    y = (hrs - 6 + minsecs_shift)*hr_px; 
+                }
+                else if (hrs < 18){
+                    x = (6 - (hrs - 12) - minsecs_shift)*hr_px;
+                    y = 6*hr_px;
+                } 
+                else{
+                    x = 0;
+                    y = (6 - (hrs - 18) - minsecs_shift);
+                }
+
+
+
+                console.log(x);
+                console.log(y);
+                hr_marker.x.baseVal.value = x;
+                hr_marker.y.baseVal.value = y;
+
+                var secs_shift = secs/60;
+
+                if (mins < 15){
+                    min_x = (mins + secs_shift)*min_px;
+                    min_y = 0;
+                }
+                else if (mins < 30){
+                    min_x = 15*min_px;
+                    min_y = (mins - 15 + secs_shift)*min_px; 
+                }
+                else if (mins < 45){
+                    min_x = (15 - (mins - 30) - secs_shift)*min_px;
+                    min_y = 15*min_px;
+                } 
+                else{
+                    min_x = 0;
+                    min_y = (15 - (mins - 45) - secs_shift)*min_px;
+                }
+
+
+                min_marker.x.baseVal.value = min_x + hr_px;
+                min_marker.y.baseVal.value = min_y + hr_px;
+
+
+
+
+
+        }
+
+        setInterval(place_hr_marker, updateTime);
+
+
+        </script>
+    </body>
+</html>
