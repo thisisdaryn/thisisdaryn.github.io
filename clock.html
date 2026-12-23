@@ -6,7 +6,9 @@
 
             var hr_px = Math.round(Math.min(0.8*screen.width/7, 0.8*screen.height/7));
             var min_px = hr_px*5/16;
-            var updateTime = 800;
+            var sec_diam_px = min_px*14/16;
+            var sec_radius_px = sec_diam_px/2
+            var updateTime = 500;
 
             var offset = Math.max(0.1*screen.width/14, 0.8*screen.height/14);
             var clockFace = document.getElementById('clockFace');
@@ -39,6 +41,15 @@
                 return marker;    
             }
 
+            var newCirc = function(in_rad){
+                var NS = "http://www.w3.org/2000/svg";
+                var marker = document.createElementNS(NS, "circle");
+                marker.setAttribute("r", in_rad); 
+                marker.style.stroke = "#D90368";
+                marker.style.fill="#F75C03"
+                return marker; 
+            }
+
             var colourBlock = function(in_marker, in_colour){
                 in_marker.style.fill = in_colour;
                 in_marker.style.stroke = "black";
@@ -48,11 +59,13 @@
 
             var hr_marker = newMarker(hr_px);
             var min_marker = newMarker(min_px);
+            var sec_marker = newCirc(sec_radius_px -  2);
             colourBlock(hr_marker, hr_colour);
             colourBlock(min_marker, min_colour); 
 
             document.getElementById('clockFace').appendChild(hr_marker);
             document.getElementById('clockFace').appendChild(min_marker);
+            document.getElementById('clockFace').appendChild(sec_marker);
 
             var background = [];
 
@@ -124,8 +137,38 @@
                 
         }
 
+        var makeBackgroundSeconds = function(){
+                
+                secs_offset = hr_px + min_px;
+                for(var secs = 0; secs < 15; secs++){
+                     x = secs*sec_diam_px + secs_offset;
+                     y = 0 + secs_offset;
+                     pushBackgoundBlock(x, y, sec_diam_px);
+                }
+                for(var secs = 15; secs < 30; secs++){
+                    x = 15*sec_diam_px + secs_offset;
+                    y = (secs - 15)*sec_diam_px + secs_offset; 
+                    pushBackgoundBlock(x, y, sec_diam_px);
+                }
+                for(var secs = 30; secs < 45; secs++){
+                    x = (15 - (secs - 30))*sec_diam_px + secs_offset;
+                    y = 15*sec_diam_px + secs_offset;
+                    pushBackgoundBlock(x, y, sec_diam_px);
+
+                }
+                for(var secs = 45; secs < 60; secs++){
+                    x = 0 + secs_offset;
+                    y = (15 - (secs - 45))*sec_diam_px + secs_offset;
+                    pushBackgoundBlock(x, y, sec_diam_px);
+
+                }
+
+                
+        }
+
         makeBackgroundHours();
         makeBackgroundMinutes();
+        makeBackgroundSeconds();
 
 
             
@@ -187,11 +230,37 @@
                 min_marker.x.baseVal.value = min_x + hr_px;
                 min_marker.y.baseVal.value = min_y + hr_px;
 
+                
+                if (secs < 15){
+                    sec_x = secs*sec_diam_px;
+                    sec_y = 0;
+                }
+                else if (secs < 30){
+                    sec_x = 15*sec_diam_px;
+                    sec_y = (secs - 15)*sec_diam_px; 
+                }
+                else if (secs < 45){
+                    sec_x = (15 - (secs - 30))*sec_diam_px;
+                    sec_y = 15*sec_diam_px;
+                } 
+                else{
+                    sec_x = 0;
+                    sec_y = (15 - (secs - 45))*sec_diam_px;
+                }
+
+                sec_marker.cx.baseVal.value = sec_x + hr_px + min_px + sec_radius_px;
+                sec_marker.cy.baseVal.value = sec_y + hr_px + min_px + sec_radius_px;
+
 
 
 
 
         }
+
+
+        
+
+
 
         setInterval(place_hr_marker, updateTime);
 
